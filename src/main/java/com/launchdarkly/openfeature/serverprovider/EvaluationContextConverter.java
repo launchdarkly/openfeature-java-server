@@ -34,8 +34,6 @@ class EvaluationContextConverter {
      * @return An LDContext containing information from the evaluation context.
      */
     public LDContext toLdContext(EvaluationContext evaluationContext) {
-        // Using the kind as a map here because getting a value from an immutable context that doesn't exist
-        // throws. https://github.com/open-feature/java-sdk/pull/300
         Map<String, Value> attributes = evaluationContext.asUnmodifiableMap();
 
         Value kindAsValue = attributes.get("kind");

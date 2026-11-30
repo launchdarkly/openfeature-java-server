@@ -4,15 +4,19 @@ import com.launchdarkly.logging.LDLogger;
 import com.launchdarkly.sdk.LDValue;
 import com.launchdarkly.sdk.LDValueType;
 import dev.openfeature.sdk.ImmutableStructure;
+import dev.openfeature.sdk.Structure;
 import dev.openfeature.sdk.Value;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class ValueConverterTest {
     private final ValueConverter valueConverter = new ValueConverter(LDLogger.none());
@@ -106,5 +110,15 @@ public class ValueConverterTest {
 
         assertEquals("bKey", valueList.get(1).keys().iterator().next());
         assertEquals("bValue", valueList.get(1).values().iterator().next().stringValue());
+    }
+
+    @Test
+    public void itUsesTheReadOnlyStructureMap() {
+        Structure structure = mock(Structure.class);
+        when(structure.asUnmodifiableMap()).thenReturn(Collections.singletonMap("key", new Value("value")));
+
+        LDValue converted = valueConverter.toLdValue(new Value(structure));
+
+        assertEquals("value", converted.get("key").stringValue());
     }
 }
