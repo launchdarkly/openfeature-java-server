@@ -51,7 +51,7 @@ class ValueConverter {
         if (value.isStructure()) {
             ObjectBuilder objectBuilder = LDValue.buildObject();
             Structure structure = value.asStructure();
-            structure.asMap().forEach((itemKey, itemValue) -> {
+            structure.asUnmodifiableMap().forEach((itemKey, itemValue) -> {
                 LDValue itemLdValue = toLdValue(itemValue);
                 objectBuilder.put(itemKey, itemLdValue);
             });
