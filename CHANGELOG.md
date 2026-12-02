@@ -2,6 +2,13 @@
 
 All notable changes to the LaunchDarkly OpenFeature provider for the Server-Side SDK for Java will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org).
 
+## [2.0.2](https://github.com/launchdarkly/openfeature-java-server/compare/2.0.1...2.0.2) (2026-12-02)
+
+
+### Performance Improvements
+
+* avoid copying the evaluation context ([#78](https://github.com/launchdarkly/openfeature-java-server/issues/78)) ([d51aad4](https://github.com/launchdarkly/openfeature-java-server/commit/d51aad435a1f148c9ce0e76542b52cde5cd926d6))
+
 ## [2.0.1](https://github.com/launchdarkly/openfeature-java-server/compare/2.0.0...2.0.1) (2026-11-18)
 
 
