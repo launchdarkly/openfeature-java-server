@@ -44,7 +44,7 @@ Your project will need compatible versions of the LaunchDarkly Server-Side SDK f
 
 Example gradle dependencies:
 ```groovy
-implementation group: 'com.launchdarkly', name: 'launchdarkly-java-server-sdk', version: '[7.1.0, 8.0.0)'
+implementation group: 'com.launchdarkly', name: 'launchdarkly-java-server-sdk', version: '[7.20.0, 8.0.0)'
 implementation 'dev.openfeature:sdk:[1.16.0,2.0.0)'
 ```
 
@@ -136,6 +136,7 @@ into the OpenFeature reason and error code. Each entry is only present when it a
 |-----|------|-------------|
 | `variationIndex` | integer | The index of the variation that was returned. Absent when the SDK returned the default value. |
 | `inExperiment` | boolean | Only present, and always `true`, when the evaluation was part of an experiment. |
+| `overrideAffected` | boolean | Only present, and always `true`, when a flag override affected the evaluation, directly or through a prerequisite or segment. Flag overrides are experimental in the LaunchDarkly Java SDK. |
 | `ruleIndex` | integer | The index of the targeting rule that matched. Only present for a `RULE_MATCH` reason. |
 | `ruleId` | string | The identifier of the targeting rule that matched. Only present for a `RULE_MATCH` reason. |
 | `prerequisiteKey` | string | The key of the prerequisite flag that failed. Only present for a `PREREQUISITE_FAILED` reason. |
