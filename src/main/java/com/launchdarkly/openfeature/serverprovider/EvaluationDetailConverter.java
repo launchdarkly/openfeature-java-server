@@ -16,6 +16,7 @@ import dev.openfeature.sdk.Value;
 class EvaluationDetailConverter {
     private static final String VARIATION_INDEX_KEY = "variationIndex";
     private static final String IN_EXPERIMENT_KEY = "inExperiment";
+    private static final String OVERRIDE_AFFECTED_KEY = "overrideAffected";
     private static final String RULE_INDEX_KEY = "ruleIndex";
     private static final String RULE_ID_KEY = "ruleId";
     private static final String PREREQUISITE_KEY_KEY = "prerequisiteKey";
@@ -83,6 +84,9 @@ class EvaluationDetailConverter {
         }
         if (reason.isInExperiment()) {
             builder.addBoolean(IN_EXPERIMENT_KEY, true);
+        }
+        if (reason.isOverrideAffected()) {
+            builder.addBoolean(OVERRIDE_AFFECTED_KEY, true);
         }
         if (reason.getKind() == EvaluationReason.Kind.RULE_MATCH) {
             builder.addInteger(RULE_INDEX_KEY, reason.getRuleIndex());
