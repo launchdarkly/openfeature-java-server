@@ -189,6 +189,26 @@ public class EvaluationDetailConverterTest {
     }
 
     @Test
+    public void itIncludesOverrideAffectedInFlagMetadata() {
+        EvaluationDetail<Boolean> detail = EvaluationDetail.fromValue(
+                true, 1, EvaluationReason.fallthrough().withOverrideAffected(true));
+
+        ImmutableMetadata metadata = evaluationDetailConverter.toEvaluationDetails(detail).getFlagMetadata();
+
+        assertEquals(true, metadata.getBoolean("overrideAffected"));
+    }
+
+    @Test
+    public void itOmitsOverrideAffectedForUnaffectedEvaluations() {
+        EvaluationDetail<Boolean> detail = EvaluationDetail.fromValue(
+                true, 1, EvaluationReason.fallthrough());
+
+        ImmutableMetadata metadata = evaluationDetailConverter.toEvaluationDetails(detail).getFlagMetadata();
+
+        assertNull(metadata.getBoolean("overrideAffected"));
+    }
+
+    @Test
     public void itIncludesRuleInformationInFlagMetadata() {
         EvaluationDetail<Boolean> detail = EvaluationDetail.fromValue(
                 true, 1, EvaluationReason.ruleMatch(4, "the-rule-id"));
@@ -223,11 +243,13 @@ public class EvaluationDetailConverterTest {
     @Test
     public void itIncludesFlagMetadataForObjectResults() {
         EvaluationDetail<LDValue> detail = EvaluationDetail.fromValue(
-                new ObjectBuilder().put("aKey", "aValue").build(), 2, EvaluationReason.fallthrough(true));
+                new ObjectBuilder().put("aKey", "aValue").build(), 2,
+                EvaluationReason.fallthrough(true).withOverrideAffected(true));
 
         ImmutableMetadata metadata = evaluationDetailConverter.toEvaluationDetailsLdValue(detail).getFlagMetadata();
 
         assertEquals(2, metadata.getInteger("variationIndex"));
         assertEquals(true, metadata.getBoolean("inExperiment"));
+        assertEquals(true, metadata.getBoolean("overrideAffected"));
     }
 }
