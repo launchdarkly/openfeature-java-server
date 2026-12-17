@@ -2,6 +2,13 @@
 
 All notable changes to the LaunchDarkly OpenFeature provider for the Server-Side SDK for Java will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org).
 
+## [2.1.0](https://github.com/launchdarkly/openfeature-java-server/compare/2.0.2...2.1.0) (2026-12-16)
+
+
+### Features
+
+* expose flag override evaluation metadata ([#81](https://github.com/launchdarkly/openfeature-java-server/issues/81)) ([36f7961](https://github.com/launchdarkly/openfeature-java-server/commit/36f7961825c13c4bd1de3186ad1bc2f6b97b8c2d))
+
 ## [2.0.2](https://github.com/launchdarkly/openfeature-java-server/compare/2.0.1...2.0.2) (2026-12-02)
 
 
