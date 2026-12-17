@@ -105,26 +105,48 @@ There are several other attributes which have special functionality within a sin
 - A key of `anonymous`. Must be a boolean value.  [Equivalent to the 'anonymous' builder method in the SDK.](https://launchdarkly.github.io/java-server-sdk/com/launchdarkly/sdk/ContextBuilder.html#anonymous(boolean))
 - A key of `name`. Must be a string. [Equivalent to the 'name' builder method in the SDK.](https://launchdarkly.github.io/java-server-sdk/com/launchdarkly/sdk/ContextBuilder.html#name(java.lang.String))
 
-### Initialization and Shutdown
+### Initialization
 
-The provider supports Initialization and Shutdown using the OpenFeature API. The provider begins initialization as soon as it is constructed, and by default the underlying LaunchDarkly SDK blocks during construction for up to its default start wait time of five seconds. Pass a start wait time to the provider constructor to change this.
+The provider starts connecting to LaunchDarkly as soon as it is constructed. If you need to wait for flag data at startup, **use a timeout** so your application can start even if LaunchDarkly is temporarily unreachable.
 
-The start wait time bounds the whole of initialization. A positive `Duration` blocks during construction for up to that long. `Duration.ZERO` waits nowhere, so initialization fails unless the client is already ready, and the application learns when the provider becomes usable from provider events. `Provider.INFINITE_START_WAIT` does not block during construction and waits during initialization until the data source becomes valid or the provider is shut down.
+#### Wait with a timeout (recommended)
+
+By default, the underlying LaunchDarkly SDK waits up to five seconds during provider construction. To change the timeout, pass a positive `Duration` as the third argument to the provider constructor. This overrides any `startWait` set on the supplied `LDConfig`.
 
 ```java
-var provider = new Provider(sdkKey, config, Provider.INFINITE_START_WAIT);
+import java.time.Duration;
+import com.launchdarkly.openfeature.serverprovider.Provider;
+import com.launchdarkly.sdk.server.LDConfig;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+var config = new LDConfig.Builder().build();
+var provider = new Provider("my-sdk-key", config, Duration.ofSeconds(3));
+OpenFeatureAPI.getInstance().setProviderAndWait(provider);
 ```
 
-`Provider.INFINITE_START_WAIT` must be passed as the constructor argument. It cannot be configured through `LDConfig.Builder.startWait`, which accepts only durations the SDK can represent in milliseconds.
+`setProviderAndWait` reports the outcome without waiting for another timeout. If the client isn't ready, `setProviderAndWait` throws an initialization error. Handle the error if your application should continue using fallback flag values. For retryable failures, the SDK keeps trying in the background, and the provider emits a ready event when it recovers. See the [Java SDK initialization guide](https://docs.launchdarkly.com/sdk/server-side/java#initialize-the-client).
 
-OpenFeature will report when the provider is ready, and additionally the `setProviderAndWait` function of the OpenFeature API can be used to wait for the outcome of initialization.
+If you don't want to block at all, pass `Duration.ZERO` to the constructor and register with `setProvider` instead. Initialization reports an error if the client isn't already ready; use provider events to observe when it becomes ready.
 
-A retry-conformant LaunchDarkly SDK retries a failing data source indefinitely rather than failing permanently, so pairing `Provider.INFINITE_START_WAIT` with `setProviderAndWait` blocks until the data source becomes valid, however long that takes. `setProviderAndWait` holds an internal OpenFeature API lock for the duration of that wait, so `OpenFeatureAPI.getInstance().shutdown()` **cannot** end it — that call would block on the same lock. To cancel an indefinite wait, either:
+#### Wait indefinitely (not recommended)
+
+We never recommend waiting indefinitely. If a network problem or a service outage prevents the SDK from receiving flag data, the SDK can keep retrying without ever becoming ready. With no timeout, `setProviderAndWait` can block application startup indefinitely instead of letting your application start with fallback values.
+
+To configure an indefinite wait, pass `Provider.INFINITE_START_WAIT` as the third argument to the provider constructor, not to `LDConfig.Builder.startWait`. Construction returns without waiting for flag data; initialization waits for the data source to become valid, report a permanent failure, or shut down.
+
+```java
+var provider = new Provider("my-sdk-key", config, Provider.INFINITE_START_WAIT);
+OpenFeatureAPI.getInstance().setProviderAndWait(provider);
+```
+
+`setProviderAndWait` holds an internal OpenFeature API lock for the duration of that wait, so `OpenFeatureAPI.getInstance().shutdown()` **cannot** end it — that call would block on the same lock. To avoid or cancel a blocking indefinite wait, either:
 
 - call `shutdown()` on the provider instance directly, from another thread (it does not take the OpenFeature API lock); or
 - register the provider with the non-blocking `setProvider` instead of `setProviderAndWait`, and observe readiness through provider events — then `OpenFeatureAPI.getInstance().shutdown()` works normally.
 
-It the provider has been shutdown, because the OpenFeature API has been shutdown, or because the provider was no longer in use by the OpenFeature API, then the underlying LaunchDarkly SDK will be closed.
+### Shutdown
+
+If the provider has been shut down, because the OpenFeature API has been shut down or because the provider was no longer in use by the OpenFeature API, then the underlying LaunchDarkly SDK will be closed.
 This is an important consideration if you are using the `getLdClient` method of the provider to access the underlying SDK instance.
 
 ### Flag Metadata
